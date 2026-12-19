@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Telefónica | FastAPI - Estructura de Datos UEA</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <p class="eyebrow">UEA · Estructura de Datos (UEA-L-UFB-032) · Guía #01</p>
+        <h1>Agenda Telefónica con FastAPI</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-cargar-ejemplos" class="btn btn-secondary" type="button">
+          Cargar datos de ejemplo
+        </button>
+        <a class="btn btn-outline" href="/docs" target="_blank" rel="noopener">
+          Swagger API (/docs)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="menu-bar" aria-label="Menú principal de la agenda">
+      <button class="menu-btn active" data-vista="registrar" type="button">1. Registrar</button>
+      <button class="menu-btn" data-vista="visualizar" type="button">2. Visualizar</button>
+      <button class="menu-btn" data-vista="consultar" type="button">3. Consultar</button>
+      <button class="menu-btn" data-vista="reporte" type="button">4. Reporte de Resumen</button>
+      <button class="menu-btn menu-btn-exit" data-vista="salir" type="button">5. Salir</button>
+    </nav>
+
+    <div id="alerta" class="alerta oculto" role="alert"></div>
+
+    <!-- VISTA 1: REGISTRAR -->
+    <section id="vista-registrar" class="panel">
+      <div class="panel-header">
+        <h2>1. Registrar nuevo contacto</h2>
+        <p>Los datos se validan en Python (POO + tipos primitivos) y se insertan en el <code>VectorContactos</code>.</p>
+      </div>
+      <form id="form-registrar" class="form-grid" novalidate>
+        <div class="campo">
+          <label for="nombres">Nombres completos (texto)</label>
+          <input id="nombres" name="nombres" type="text" placeholder="Ej. María Elena Torres" />
+        </div>
+        <div class="campo">
+          <label for="numero_telefonico">Número telefónico (texto numérico)</label>
+          <input id="numero_telefonico" name="numero_telefonico" type="text" placeholder="Ej. 0991234567" />
+        </div>
+        <div class="campo">
+          <label for="correo">Correo electrónico (texto)</label>
+          <input id="correo" name="correo" type="text" placeholder="Ej. maria.torres@uea.edu.ec" />
+        </div>
+        <div class="campo">
+          <label for="categoria">Categoría (texto + carácter F/T/O)</label>
+          <select id="categoria" name="categoria">
+            <option value="familia">Familia (F)</option>
+            <option value="trabajo">Trabajo (T)</option>
+            <option value="otro">Otro (O)</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="edad">Edad (entero)</label>
+          <input id="edad" name="edad" type="text" placeholder="Ej. 24" />
+        </div>
+        <div class="campo">
+          <label for="minutos_llamada_promedio">Minutos promedio de llamada (real)</label>
+          <input id="minutos_llamada_promedio" name="minutos_llamada_promedio" type="text" value="0.0" placeholder="Ej. 12.5" />
+        </div>
+        <div class="campo campo-checkbox">
+          <label for="favorito">
+            <input id="favorito" name="favorito" type="checkbox" />
+            Marcar como contacto favorito (lógico)
+          </label>
+        </div>
+        <div class="campo-acciones">
+          <button class="btn btn-primary" type="submit">Registrar contacto</button>
+          <button class="btn btn-secondary" type="reset">Limpiar formulario</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VISTA 2: VISUALIZAR -->
+    <section id="vista-visualizar" class="panel oculto">
+      <div class="panel-header row-between">
+        <div>
+          <h2>2. Visualizar contactos registrados</h2>
+          <p id="estado-vector">Vector: 0 / 100 posiciones ocupadas</p>
+        </div>
+        <button id="btn-refrescar-lista" class="btn btn-secondary" type="button">Actualizar lista</button>
+      </div>
+      <div class="tabla-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cód.</th>
+              <th>Nombres</th>
+              <th>Teléfono</th>
+              <th>Correo</th>
+              <th>Categoría</th>
+              <th>Edad</th>
+              <th>Prom. (min)</th>
+              <th>Favorito</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-contactos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISTA 3: CONSULTAR -->
+    <section id="vista-consultar" class="panel oculto">
+      <div class="panel-header">
+        <h2>3. Consultar contactos por criterio</h2>
+        <p>Búsqueda secuencial sobre el <code>VectorContactos</code> según el criterio seleccionado.</p>
+      </div>
+      <form id="form-consultar" class="consulta-bar" novalidate>
+        <div class="campo">
+          <label for="criterio">Criterio</label>
+          <select id="criterio" name="criterio">
+            <option value="nombres">Nombres</option>
+            <option value="telefono">Teléfono</option>
+            <option value="categoria">Categoría (familia, trabajo, otro)</option>
+            <option value="favorito">Favorito (si / no)</option>
+            <option value="edad">Edad exacta</option>
+          </select>
+        </div>
+        <div class="campo campo-creciente">
+          <label for="valor">Valor a buscar</label>
+          <input id="valor" name="valor" type="text" placeholder="Ingrese el valor de búsqueda..." />
+        </div>
+        <div class="campo-acciones-inline">
+          <button class="btn btn-primary" type="submit">Consultar</button>
+        </div>
+      </form>
+      <p id="resumen-consulta" class="subtitulo-info"></p>
+      <div class="tabla-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cód.</th>
+              <th>Nombres</th>
+              <th>Teléfono</th>
+              <th>Correo</th>
+              <th>Categoría</th>
+              <th>Edad</th>
+              <th>Prom. (min)</th>
+              <th>Favorito</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-consulta"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISTA 4: REPORTE DE RESUMEN -->
+    <section id="vista-reporte" class="panel oculto">
+      <div class="panel-header row-between">
+        <div>
+          <h2>4. Reporte de resumen (Matriz 3×2)</h2>
+          <p>Cantidad de contactos y porcentajes por categoría y condición de favorito.</p>
+        </div>
+        <button id="btn-refrescar-reporte" class="btn btn-secondary" type="button">Recalcular matriz</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total contactos</span>
+          <strong id="kpi-total">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Favoritos</span>
+          <strong id="kpi-favoritos">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">No favoritos</span>
+          <strong id="kpi-no-favoritos">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Edad promedio</span>
+          <strong id="kpi-edad">0.0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Prom. llamada (min)</span>
+          <strong id="kpi-minutos">0.0</strong>
+        </div>
+      </div>
+
+      <div class="tabla-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Carácter</th>
+              <th>Favoritos (Col 0)</th>
+              <th>No favoritos (Col 1)</th>
+              <th>Total categoría</th>
+              <th>% Favoritos</th>
+              <th>% No favoritos</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-matriz"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISTA 5: SALIR -->
+    <section id="vista-salir" class="panel oculto">
+      <div class="salida-card">
+        <h2>5. Sesión finalizada</h2>
+        <p id="mensaje-salida">Has salido del menú de la Agenda Telefónica.</p>
+        <button id="btn-reingresar" class="btn btn-primary" type="button">Volver a la agenda</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
